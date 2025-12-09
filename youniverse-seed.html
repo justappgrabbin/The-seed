@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YOU-N-I-VERSE SEED</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Courier New', monospace;
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%);
+      color: #00ff88;
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      animation: pulse 3s ease-in-out infinite;
+    }
+    
+    h1 {
+      font-size: 3em;
+      text-shadow: 0 0 20px #00ff88, 0 0 40px #00ff88;
+      margin-bottom: 10px;
+    }
+    
+    .subtitle {
+      color: #00ddff;
+      font-size: 1.2em;
+      opacity: 0.8;
+    }
+    
+    .status-panel {
+      background: rgba(0, 255, 136, 0.05);
+      border: 2px solid #00ff88;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+    }
+    
+    .trinity-status {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .trinity-node {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #00ff88;
+      text-align: center;
+    }
+    
+    .trinity-node.active {
+      border-color: #00ff88;
+      box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+    }
+    
+    .trinity-node.inactive {
+      border-color: #ff0055;
+      opacity: 0.5;
+    }
+    
+    .evolution-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    
+    .stage-indicator {
+      font-size: 2em;
+      font-weight: bold;
+      color: #00ddff;
+    }
+    
+    .coherence-bar {
+      flex-grow: 1;
+      height: 30px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 15px;
+      margin: 0 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .coherence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00ff88, #00ddff);
+      border-radius: 15px;
+      transition: width 0.5s ease;
+      box-shadow: 0 0 15px rgba(0, 255, 136, 0.8);
+    }
+    
+    .coherence-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-weight: bold;
+      color: white;
+      text-shadow: 0 0 5px black;
+    }
+    
+    .control-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    button {
+      background: linear-gradient(135deg, #00ff88, #00ddff);
+      color: #0a0a0a;
+      border: none;
+      padding: 15px 25px;
+      font-size: 1em;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Courier New', monospace;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(0, 255, 136, 0.5);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    button:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    
+    .output-panel {
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid #00ff88;
+      border-radius: 10px;
+      padding: 20px;
+      min-height: 300px;
+      font-size: 0.9em;
+      line-height: 1.6;
+      overflow-y: auto;
+      max-height: 500px;
+    }
+    
+    .output-line {
+      margin-bottom: 5px;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .output-line.success {
+      color: #00ff88;
+    }
+    
+    .output-line.error {
+      color: #ff0055;
+    }
+    
+    .output-line.info {
+      color: #00ddff;
+    }
+    
+    .prompt-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      border: 2px solid #00ff88;
+      color: #00ff88;
+      padding: 15px;
+      font-size: 1em;
+      font-family: 'Courier New', monospace;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      resize: vertical;
+      min-height: 100px;
+    }
+    
+    .prompt-input:focus {
+      outline: none;
+      box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+    }
+    
+    .evolution-notification {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 1000;
+      animation: evolveFlash 1s ease-in-out;
+    }
+    
+    .evolution-flash {
+      background: linear-gradient(135deg, #00ff88, #00ddff);
+      color: #0a0a0a;
+      padding: 40px 60px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 0 100px rgba(0, 255, 136, 0.8);
+    }
+    
+    .evolution-flash h2 {
+      font-size: 3em;
+      margin-bottom: 20px;
+    }
+    
+    .evolution-flash p {
+      font-size: 1.5em;
+      margin-bottom: 10px;
+    }
+    
+    .evolution-flash .unlock {
+      font-style: italic;
+      opacity: 0.8;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    @keyframes evolveFlash {
+      0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+      50% { transform: translate(-50%, -50%) scale(1.1); }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    
+    .stage-badges {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .stage-badge {
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 0.8em;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid #555;
+      opacity: 0.3;
+    }
+    
+    .stage-badge.active {
+      border-color: #00ff88;
+      background: rgba(0, 255, 136, 0.2);
+      opacity: 1;
+      box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔺 YOU-N-I-VERSE SEED</h1>
+      <p class="subtitle">Trinity-Powered Self-Evolving AI System</p>
+    </header>
+
+    <div class="status-panel">
+      <h3>Trinity Status</h3>
+      <div class="trinity-status">
+        <div class="trinity-node" id="mind-status">
+          <div style="font-size: 2em;">🧠</div>
+          <div>MIND (Fast)</div>
+          <div id="mind-model">Loading...</div>
+        </div>
+        <div class="trinity-node active" id="heart-status">
+          <div style="font-size: 2em;">❤️</div>
+          <div>HEART (Resonance)</div>
+          <div>Active</div>
+        </div>
+        <div class="trinity-node" id="body-status">
+          <div style="font-size: 2em;">🧱</div>
+          <div>BODY (Deep)</div>
+          <div id="body-model">Loading...</div>
+        </div>
+      </div>
+
+      <div class="evolution-display">
+        <div class="stage-indicator" id="stage-display">SEED</div>
+        <div class="coherence-bar">
+          <div class="coherence-fill" id="coherence-fill" style="width: 5%"></div>
+          <div class="coherence-text" id="coherence-text">5%</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="color: #00ddff;">Next: PAPER</div>
+          <div style="font-size: 0.8em; opacity: 0.6;">@ 15%</div>
+        </div>
+      </div>
+
+      <div class="stage-badges">
+        <div class="stage-badge active">SEED</div>
+        <div class="stage-badge">PAPER</div>
+        <div class="stage-badge">TRAY</div>
+        <div class="stage-badge">PLATE</div>
+        <div class="stage-badge">MATE</div>
+      </div>
+    </div>
+
+    <div class="control-panel">
+      <button onclick="testTrinity()">⚡ Test Trinity</button>
+      <button onclick="generateCode()">💻 Generate Code</button>
+      <button onclick="buildProject()">🏗️ Build Project</button>
+      <button onclick="exportFiles()">📦 Export ZIP</button>
+      <button onclick="forceEvolve()">🌟 Force Evolve</button>
+      <button onclick="viewStatus()">📊 View Status</button>
+    </div>
+
+    <h3 style="margin-bottom: 10px;">Prompt Interface</h3>
+    <textarea 
+      id="prompt-input" 
+      class="prompt-input" 
+      placeholder="Enter your request here... (e.g., 'Build a React component for user login')"
+    >Build a simple HTML page with a gradient background</textarea>
+    <button onclick="processPrompt()" style="width: 100%; margin-bottom: 20px;">🚀 Process with Trinity</button>
+
+    <h3 style="margin-bottom: 10px;">System Output</h3>
+    <div class="output-panel" id="output"></div>
+  </div>
+
+  <!-- Load the core system -->
+  <script src="resonance-core.js"></script>
+  <script src="trinity-orchestrator.js"></script>
+  <script src="evolution-engine.js"></script>
+
+  <!-- Main System -->
+  <script>
+    let trinity = null;
+    let evolution = null;
+    let initialized = false;
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', async () => {
+      log('🔺 YOU-N-I-VERSE SEED Initializing...', 'info');
+      await initializeSystem();
+    });
+
+    async function initializeSystem() {
+      try {
+        // Create Trinity Orchestrator
+        trinity = new TrinityOrchestrator();
+        
+        // Initialize (this will try to load models)
+        await trinity.initialize();
+        
+        // Create Evolution Engine
+        evolution = new EvolutionEngine(trinity);
+        
+        // Update UI
+        updateTrinityStatus();
+        updateEvolutionDisplay();
+        
+        initialized = true;
+        log('✓ System initialized successfully', 'success');
+        log('  Ready to process requests', 'info');
+        
+      } catch (err) {
+        log(`✗ Initialization error: ${err.message}`, 'error');
+        log('  System will run in fallback mode', 'info');
+      }
+    }
+
+    function updateTrinityStatus() {
+      const status = trinity.getStatus();
+      
+      // Update Mind status
+      const mindNode = document.getElementById('mind-status');
+      const mindModel = document.getElementById('mind-model');
+      if (status.trinity.mind) {
+        mindNode.classList.add('active');
+        mindNode.classList.remove('inactive');
+        mindModel.textContent = 'TinyLlama';
+      } else {
+        mindNode.classList.add('inactive');
+        mindNode.classList.remove('active');
+        mindModel.textContent = 'Offline';
+      }
+      
+      // Update Body status
+      const bodyNode = document.getElementById('body-status');
+      const bodyModel = document.getElementById('body-model');
+      if (status.trinity.body) {
+        bodyNode.classList.add('active');
+        bodyNode.classList.remove('inactive');
+        bodyModel.textContent = 'Ollama';
+      } else {
+        bodyNode.classList.add('inactive');
+        bodyNode.classList.remove('active');
+        bodyModel.textContent = 'Offline';
+      }
+    }
+
+    function updateEvolutionDisplay() {
+      const status = evolution.getStatus();
+      const coherence = status.trinity.evolution.coherence;
+      const stage = status.trinity.evolution.stage;
+      
+      // Update stage display
+      document.getElementById('stage-display').textContent = stage;
+      
+      // Update coherence bar
+      const percentage = Math.round(coherence * 100);
+      document.getElementById('coherence-fill').style.width = `${percentage}%`;
+      document.getElementById('coherence-text').textContent = `${percentage}%`;
+      
+      // Update stage badges
+      const stages = ['SEED', 'PAPER', 'TRAY', 'PLATE', 'MATE'];
+      const currentIndex = stages.indexOf(stage);
+      
+      document.querySelectorAll('.stage-badge').forEach((badge, index) => {
+        if (index <= currentIndex) {
+          badge.classList.add('active');
+        } else {
+          badge.classList.remove('active');
+        }
+      });
+    }
+
+    async function processPrompt() {
+      if (!initialized) {
+        log('System not initialized yet...', 'error');
+        return;
+      }
+      
+      const prompt = document.getElementById('prompt-input').value.trim();
+      if (!prompt) {
+        log('Please enter a prompt', 'error');
+        return;
+      }
+      
+      log(`\n🔺 Processing: ${prompt.substring(0, 60)}...`, 'info');
+      
+      try {
+        const result = await trinity.process(prompt);
+        
+        log(`✓ Completed in ${result.duration}ms`, 'success');
+        log(`  Source: ${result.source}`, 'info');
+        log(`  Coherence: ${(result.coherence * 100).toFixed(1)}%`, 'info');
+        log(`  Stage: ${result.stage}`, 'info');
+        
+        if (result.resonance) {
+          log(`  Resonance (Mind): ${result.resonance.mind.toFixed(3)}`, 'info');
+          log(`  Resonance (Body): ${result.resonance.body.toFixed(3)}`, 'info');
+        }
+        
+        log('\n--- OUTPUT ---', 'info');
+        log(result.output, 'success');
+        log('--- END OUTPUT ---\n', 'info');
+        
+        // Update displays
+        updateEvolutionDisplay();
+        
+        // Check for evolution
+        await evolution.checkEvolution();
+        
+      } catch (err) {
+        log(`✗ Error: ${err.message}`, 'error');
+      }
+    }
+
+    async function testTrinity() {
+      log('\n🔺 Testing Trinity System...', 'info');
+      await processPrompt();
+    }
+
+    async function generateCode() {
+      document.getElementById('prompt-input').value = 
+        'Generate a React component with a button that increments a counter';
+      await processPrompt();
+    }
+
+    async function buildProject() {
+      log('\n🏗️ Project build initiated...', 'info');
+      
+      if (evolution.currentStage === 'SEED') {
+        log('⚠️  Build pipeline requires PAPER stage or higher', 'error');
+        return;
+      }
+      
+      log('Building project structure...', 'info');
+      // Implementation would go here
+    }
+
+    async function exportFiles() {
+      log('\n📦 Exporting files...', 'info');
+      
+      const files = await evolution.scanFileSystem();
+      log(`Found ${files.length} files in system`, 'info');
+      
+      if (files.length === 0) {
+        log('No files to export', 'error');
+        return;
+      }
+      
+      const zip = await evolution.exportZip(files);
+      
+      // Download ZIP
+      const url = URL.createObjectURL(zip);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'youniverse-export.zip';
+      a.click();
+      
+      log('✓ Export complete', 'success');
+    }
+
+    async function forceEvolve() {
+      log('\n🌟 Forcing evolution...', 'info');
+      
+      const oldStage = evolution.currentStage;
+      trinity.forceEvolution();
+      await evolution.checkEvolution();
+      
+      updateEvolutionDisplay();
+      
+      log(`Evolved: ${oldStage} → ${evolution.currentStage}`, 'success');
+    }
+
+    async function viewStatus() {
+      log('\n📊 System Status Report', 'info');
+      
+      const status = evolution.getStatus();
+      
+      log(`\nEvolution:`, 'info');
+      log(`  Stage: ${status.stage}`, 'info');
+      log(`  Coherence: ${(status.trinity.evolution.coherence * 100).toFixed(1)}%`, 'info');
+      log(`  Capabilities: ${status.capabilities.length}`, 'info');
+      
+      log(`\nTrinity:`, 'info');
+      log(`  Mind: ${status.trinity.trinity.mind ? '✓' : '✗'}`, 
+        status.trinity.trinity.mind ? 'success' : 'error');
+      log(`  Body: ${status.trinity.trinity.body ? '✓' : '✗'}`, 
+        status.trinity.trinity.body ? 'success' : 'error');
+      log(`  Heart: ✓`, 'success');
+      
+      log(`\nResonance History:`, 'info');
+      const patterns = status.trinity.resonance.recentPatterns;
+      patterns.forEach(p => {
+        log(`  ${p.signature} - ${p.success ? 'SUCCESS' : 'FAIL'} (${p.stage})`, 'info');
+      });
+    }
+
+    function log(message, type = 'info') {
+      const output = document.getElementById('output');
+      const line = document.createElement('div');
+      line.className = `output-line ${type}`;
+      line.textContent = message;
+      output.appendChild(line);
+      output.scrollTop = output.scrollHeight;
+    }
+
+    // Auto-test on load
+    setTimeout(() => {
+      if (initialized) {
+        log('\n💡 Try the prompt interface or click a button above!', 'info');
+      }
+    }, 2000);
+  </script>
+</body>
+</html>
